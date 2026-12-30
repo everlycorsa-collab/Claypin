@@ -93,6 +93,61 @@ action = "board"
 stand_x = 330.0
 look = 1
 
+[node name="Laptop" type="ReferenceRect" parent="Hotspots"]
+offset_left = 725.0
+offset_top = 675.0
+offset_right = 940.0
+offset_bottom = 800.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "laptop"
+stand_x = 1110.0
+look = -1
+
+[node name="Shelf" type="ReferenceRect" parent="Hotspots"]
+offset_left = 805.0
+offset_top = 280.0
+offset_right = 1240.0
+offset_bottom = 700.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "shelf"
+stand_x = 1190.0
+look = -1
+
+[node name="Terminal" type="ReferenceRect" parent="Hotspots"]
+offset_left = 3020.0
+offset_top = 650.0
+offset_right = 3260.0
+offset_bottom = 900.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "terminal"
+stand_x = 2950.0
+look = 1
+
+[node name="Cabinet" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2730.0
+offset_top = 465.0
+offset_right = 3085.0
+offset_bottom = 820.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "cabinet"
+stand_x = 2680.0
+look = 1
+
+[node name="Plant" type="ReferenceRect" parent="Hotspots"]
+offset_left = 3300.0
+offset_top = 800.0
+offset_right = 3560.0
+offset_bottom = 1184.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "plant"
+stand_x = 3170.0
+look = 1
+
 [node name="Claypin" parent="." instance=ExtResource("claypin_scene")]
 position = Vector2(1200, 1080)
 

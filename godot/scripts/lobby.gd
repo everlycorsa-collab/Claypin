@@ -40,6 +40,16 @@ func _act(action: String) -> void:
 			await _go_into_tunnel()
 		"board":
 			await _board_scene(Vector2(500, 500))
+		"laptop":
+			await _look_closer(Vector2(850, 740), Laptop.new())
+		"shelf":
+			await _look_closer(Vector2(1025, 490), ShelfView.new())
+		"cabinet":
+			await _look_closer(Vector2(2900, 640), CloseUp.open("cabinet"))
+		"terminal":
+			await _terminal_scene()
+		"plant":
+			await _plant_scene()
 
 
 # ---------- Дверь ----------
@@ -203,6 +213,56 @@ func _walk_through(from: float, to: float) -> void:
 		if i % 2 == 0:
 			Sfx.play("step", 1.0, -6.0)
 		await StopMotion.frames(1)
+
+
+# ---------- Правый угол: терминал и цветок ----------
+
+func _terminal_scene() -> void:
+	var terminal := Terminal.new()
+	var result := { cleared = false, alarmed = false }
+	terminal.closed.connect(func() -> void:
+		result.cleared = terminal.room_cleared
+		result.alarmed = terminal.alarmed)
+	await _look_closer(Vector2(3135, 760), terminal)
+	if result.cleared:
+		await _shed_splats()
+	if result.alarmed: # сделал то, чего книга просила не делать
+		claypin.set_pose("whatdahell")
+		for i in 6:
+			claypin.body.rotation = 0.05 if i % 2 == 0 else -0.05
+			await StopMotion.frames(1)
+		claypin.body.rotation = 0.0
+		await StopMotion.frames(8)
+
+
+## Команда clear_room: кляксы отлипают одна за другой и падают.
+func _shed_splats() -> void:
+	claypin.set_pose("waaat")
+	for splat: Splat in _splats():
+		splat.fall()
+		await StopMotion.frames(2)
+	await StopMotion.frames(12)
+	claypin.set_pose("allgood")
+	await StopMotion.frames(8)
+
+
+func _splats() -> Array:
+	return ($Splats.get_children() + door.get_children()).filter(func(node: Node) -> bool: return node is Splat)
+
+
+## Роется в горшке. Этот цветок не колется, глина достаётся честным трудом.
+func _plant_scene() -> void:
+	claypin.set_pose("whatdaheck")
+	for i in 6:
+		claypin.body.rotation = 0.16 if i % 2 == 0 else 0.09
+		Sfx.play("rattle", 1.5, -12.0)
+		await StopMotion.frames(2)
+	claypin.body.rotation = 0.0
+	if claypin.has_clay:
+		claypin.set_pose("waaat")
+		await StopMotion.frames(10)
+		return
+	await _catch_clay(Vector2(3400, 1050))
 
 
 # ---------- Глина на двери ----------

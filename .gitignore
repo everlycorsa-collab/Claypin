@@ -4,3 +4,4 @@ Thumbs.db
 
 # Godot
 godot/.godot/
+__pycache__/

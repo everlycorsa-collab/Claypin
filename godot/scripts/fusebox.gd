@@ -156,18 +156,7 @@ func _add_backdrop() -> void:
 
 
 func _add_slab(at: Vector2, size: Vector2, tint: Color, corner: float, inset: bool) -> void:
-	var slab := ColorRect.new()
-	slab.size = size
-	slab.position = at - size / 2.0
-	slab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var clay := ShaderMaterial.new()
-	clay.shader = preload("res://shaders/slab.gdshader")
-	clay.set_shader_parameter("rect_size", size)
-	clay.set_shader_parameter("corner", corner)
-	clay.set_shader_parameter("inset", inset)
-	clay.set_shader_parameter("clay_color", tint)
-	slab.material = clay
-	_board.add_child(slab)
+	_board.add_child(ClaySlab.create(at, size, tint, corner, inset))
 
 
 func _add_cable(tint: Color) -> Line2D:

@@ -20,6 +20,7 @@ func _ready() -> void:
 		"splat": _make(0.35, func(t): return (randf_range(-0.6, 0.6) * exp(-t * 26.0) + sin(TAU * (150.0 - 170.0 * t) * t) * exp(-t * 14.0)) * 0.6),
 		"zap": _make(0.6, func(t): return signf(sin(TAU * 60.0 * t)) * randf_range(0.0, 1.0) * (0.5 + 0.5 * signf(sin(TAU * 9.0 * t))) * 0.25),
 		"power": _make(1.4, func(t): return (sin(TAU * (50.0 * t + 40.0 * t * t)) + 0.4 * sin(TAU * (100.0 * t + 80.0 * t * t))) * sin(PI * t / 1.4) * 0.35),
+		"siren": _make(3.6, func(t): return signf(sin(TAU * 720.0 * t + 120.0 * sin(TAU * t / 0.6))) * 0.07),
 		"mumble": _make(0.75, _mumble),
 	}
 	for i in 8:

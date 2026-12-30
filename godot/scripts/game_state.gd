@@ -15,6 +15,8 @@ var has_clay := false
 var door_tries := 0
 var tunnel_known := false
 var came_from := "" # комната, из которой Клейпин только что вышел
+var best_tetris := 0 # рекорды ноутбука живут, пока открыта игра
+var best_balls := 0
 var splats := {} # комната -> [{ at, seed, on_door }]
 
 

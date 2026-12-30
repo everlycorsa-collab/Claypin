@@ -149,16 +149,37 @@ func go_to(scene: String) -> void:
 ## Экран сети: камера наезжает на подсказку и ждёт клика.
 func _board_scene(center: Vector2) -> void:
 	claypin.set_pose("whatdaheck")
+	await _zoom_in(center, 1.9)
+	Sfx.play("mumble", 1.1, -4.0)
+	await clicked
+	await _zoom_out()
+
+
+## Камера подъезжает к предмету, потом он открывается во весь экран. Ждёт, пока игрок выйдет.
+func _look_closer(center: Vector2, view: CloseUp) -> void:
+	claypin.set_pose("whatdaheck")
+	await _zoom_in(center, 2.6)
+	add_child(view)
+	await view.closed
+	view.hide()
+	view.set_process_input(false)
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	await _zoom_out()
+	view.queue_free()
+
+
+func _zoom_in(center: Vector2, zoom: float) -> void:
 	_close_up = true
 	camera.position = center
 	var tween := create_tween().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(camera, "zoom", Vector2(1.9, 1.9), 0.6)
+	tween.tween_property(camera, "zoom", Vector2(zoom, zoom), 0.6)
 	await tween.finished
-	Sfx.play("mumble", 1.1, -4.0)
-	await clicked
+
+
+func _zoom_out() -> void:
 	_close_up = false
 	camera.position.y = 592.0
-	tween = create_tween().set_trans(Tween.TRANS_SINE)
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(camera, "zoom", Vector2.ONE, 0.5)
 	await tween.finished
 
@@ -181,8 +202,13 @@ func _cactus_scene() -> void:
 	if claypin.has_clay:
 		await StopMotion.frames(6)
 		return
+	await _catch_clay(Vector2(claypin.position.x + 170.0, 930))
+
+
+## Комок вылетает из горшка прямо в руки.
+func _catch_clay(from: Vector2) -> void:
 	Sfx.play("pop")
-	await _fly(Vector2(claypin.position.x + 170.0, 930), claypin.position + Vector2(0, -170), 260.0, 8)
+	await _fly(from, claypin.position + Vector2(0, -170), 260.0, 8)
 	claypin.has_clay = true
 	claypin.squash(1.08, 0.93)
 	Sfx.play("knock", 0.7, -8.0)
