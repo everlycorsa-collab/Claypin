@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lobby.gd" id="lobby"]
+[ext_resource type="Script" path="res://scripts/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://claypin.tscn" id="claypin_scene"]
+[ext_resource type="Script" path="res://scripts/order_hint.gd" id="hint"]
+[ext_resource type="Script" path="res://scripts/hotspot.gd" id="hotspot"]
+[ext_resource type="Texture2D" path="res://assets/lobby.jpg" id="bg"]
+[ext_resource type="Shader" path="res://shaders/door.gdshader" id="door_shader"]
+[ext_resource type="Shader" path="res://shaders/clay.gdshader" id="clay_shader"]
+
+[sub_resource type="ShaderMaterial" id="door_mat"]
+shader = ExtResource("door_shader")
+
+[sub_resource type="ShaderMaterial" id="ball_mat"]
+shader = ExtResource("clay_shader")
+shader_parameter/rect_size = Vector2(120, 120)
+shader_parameter/center = Vector2(60, 60)
+shader_parameter/ball = true
+
+[node name="Lobby" type="Node2D"]
+script = ExtResource("lobby")
+room_name = "lobby"
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("bg")
+centered = false
+
+[node name="DoorHole" type="ColorRect" parent="."]
+offset_left = 1495.0
+offset_top = 429.0
+offset_right = 1799.0
+offset_bottom = 1020.0
+mouse_filter = 2
+color = Color(0.07, 0.04, 0.03, 1)
+
+[node name="OrderHint" type="Node2D" parent="."]
+position = Vector2(420, 525)
+script = ExtResource("hint")
+
+[node name="Splats" type="Node2D" parent="."]
+
+[node name="Door" type="Node2D" parent="."]
+position = Vector2(1647, 724.5)
+script = ExtResource("door")
+
+[node name="Leaf" type="Sprite2D" parent="Door"]
+material = SubResource("door_mat")
+texture = ExtResource("bg")
+region_enabled = true
+region_rect = Rect2(1495, 429, 304, 591)
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Door" type="ReferenceRect" parent="Hotspots"]
+offset_left = 1450.0
+offset_top = 390.0
+offset_right = 1850.0
+offset_bottom = 1030.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "door"
+stand_x = 1420.0
+
+[node name="Cactus" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2015.0
+offset_top = 685.0
+offset_right = 2195.0
+offset_bottom = 1050.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "cactus"
+stand_x = 1935.0
+
+[node name="Tunnel" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2260.0
+offset_top = 385.0
+offset_right = 2605.0
+offset_bottom = 1030.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "tunnel"
+stand_x = 2270.0
+
+[node name="Board" type="ReferenceRect" parent="Hotspots"]
+offset_left = 70.0
+offset_top = 285.0
+offset_right = 645.0
+offset_bottom = 780.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "board"
+stand_x = 330.0
+look = 1
+
+[node name="Claypin" parent="." instance=ExtResource("claypin_scene")]
+position = Vector2(1200, 1080)
+
+[node name="Desk" type="Polygon2D" parent="."]
+texture = ExtResource("bg")
+polygon = PackedVector2Array(655, 799, 655, 822, 690, 837, 690, 1110, 794, 1126, 983, 1105, 985, 830, 1016, 816, 1016, 797, 909, 786, 934, 682, 811, 688, 794, 783, 731, 786)
+uv = PackedVector2Array(655, 799, 655, 822, 690, 837, 690, 1110, 794, 1126, 983, 1105, 985, 830, 1016, 816, 1016, 797, 909, 786, 934, 682, 811, 688, 794, 783, 731, 786)
+
+[node name="Ball" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ball_mat")
+offset_right = 120.0
+offset_bottom = 120.0
+pivot_offset = Vector2(60, 60)
+mouse_filter = 2
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(1200, 592)
+limit_left = 0
+limit_top = 0
+limit_right = 3576
+limit_bottom = 1184
+position_smoothing_enabled = true

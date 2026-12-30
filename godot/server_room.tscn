@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/server_room.gd" id="server"]
+[ext_resource type="PackedScene" path="res://claypin.tscn" id="claypin_scene"]
+[ext_resource type="Script" path="res://scripts/order_hint.gd" id="hint"]
+[ext_resource type="Script" path="res://scripts/hotspot.gd" id="hotspot"]
+[ext_resource type="Shader" path="res://shaders/clay.gdshader" id="clay_shader"]
+[ext_resource type="Texture2D" path="res://assets/server_room.jpg" id="bg"]
+
+[sub_resource type="ShaderMaterial" id="ball_mat"]
+shader = ExtResource("clay_shader")
+shader_parameter/rect_size = Vector2(120, 120)
+shader_parameter/center = Vector2(60, 60)
+shader_parameter/ball = true
+
+[node name="ServerRoom" type="Node2D"]
+script = ExtResource("server")
+room_name = "server"
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("bg")
+centered = false
+
+[node name="OrderHint" type="Node2D" parent="."]
+position = Vector2(420, 525)
+script = ExtResource("hint")
+
+[node name="Splats" type="Node2D" parent="."]
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Board" type="ReferenceRect" parent="Hotspots"]
+offset_left = 70.0
+offset_top = 285.0
+offset_right = 645.0
+offset_bottom = 780.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "board"
+stand_x = 330.0
+look = 1
+
+[node name="Fusebox" type="ReferenceRect" parent="Hotspots"]
+offset_left = 1460.0
+offset_top = 393.0
+offset_right = 1913.0
+offset_bottom = 1055.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "fusebox"
+stand_x = 1683.0
+look = 1
+
+[node name="Cactus" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2060.0
+offset_top = 690.0
+offset_right = 2230.0
+offset_bottom = 1060.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "cactus"
+stand_x = 1960.0
+look = 1
+
+[node name="Hatch" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2290.0
+offset_top = 675.0
+offset_right = 2600.0
+offset_bottom = 1040.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "hatch"
+stand_x = 2443.0
+look = -1
+
+[node name="Claypin" parent="." instance=ExtResource("claypin_scene")]
+position = Vector2(1200, 1080)
+
+[node name="Desk" type="Polygon2D" parent="."]
+texture = ExtResource("bg")
+polygon = PackedVector2Array(666, 800, 666, 825, 693, 837, 698, 1117, 812, 1138, 1013, 1105, 1015, 888, 1030, 884, 1024, 822, 1036, 816, 1036, 795, 933, 787, 952, 682, 830, 690, 802, 791, 743, 793)
+uv = PackedVector2Array(666, 800, 666, 825, 693, 837, 698, 1117, 812, 1138, 1013, 1105, 1015, 888, 1030, 884, 1024, 822, 1036, 816, 1036, 795, 933, 787, 952, 682, 830, 690, 802, 791, 743, 793)
+
+[node name="Ball" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ball_mat")
+offset_right = 120.0
+offset_bottom = 120.0
+pivot_offset = Vector2(60, 60)
+mouse_filter = 2
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(1200, 592)
+limit_left = 0
+limit_top = 0
+limit_right = 3576
+limit_bottom = 1184
+position_smoothing_enabled = true

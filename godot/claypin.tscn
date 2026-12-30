@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/claypin.gd" id="claypin"]
+[ext_resource type="Texture2D" path="res://assets/claypin/idle.webp" id="idle"]
+[ext_resource type="Shader" path="res://shaders/clay.gdshader" id="clay_shader"]
+[ext_resource type="Shader" path="res://shaders/despill.gdshader" id="despill"]
+
+[sub_resource type="ShaderMaterial" id="ball_mat"]
+shader = ExtResource("clay_shader")
+shader_parameter/rect_size = Vector2(120, 120)
+shader_parameter/center = Vector2(60, 60)
+shader_parameter/ball = true
+
+[sub_resource type="ShaderMaterial" id="despill_mat"]
+shader = ExtResource("despill")
+
+[sub_resource type="Gradient" id="shadow_gradient"]
+colors = PackedColorArray(0, 0, 0, 0.5, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="shadow_tex"]
+gradient = SubResource("shadow_gradient")
+width = 256
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Claypin" type="Node2D"]
+script = ExtResource("claypin")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = SubResource("shadow_tex")
+
+[node name="Body" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Body"]
+material = SubResource("despill_mat")
+texture = ExtResource("idle")
+centered = false
+
+[node name="Clay" type="ColorRect" parent="Body"]
+material = SubResource("ball_mat")
+offset_right = 120.0
+offset_bottom = 120.0
+mouse_filter = 2

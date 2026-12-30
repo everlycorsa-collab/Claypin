@@ -1,0 +1,38 @@
+class_name Splat
+extends ColorRect
+## Клякса на стене: шлёпается, потом лениво стекает и остаётся навсегда.
+
+const SHADER := preload("res://shaders/clay.gdshader")
+const SIZE := Vector2(420, 640)
+const CENTER := Vector2(210, 190) # середина удара внутри прямоугольника
+
+
+var _dried := false
+
+
+static func create(at: Vector2, seed_value: float, dried := false) -> Splat:
+	var splat := Splat.new()
+	splat._dried = dried
+	splat.size = SIZE
+	splat.position = at - CENTER
+	splat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var clay := ShaderMaterial.new()
+	clay.shader = SHADER
+	clay.set_shader_parameter("rect_size", SIZE)
+	clay.set_shader_parameter("center", CENTER)
+	clay.set_shader_parameter("seed", seed_value)
+	splat.material = clay
+	return splat
+
+
+func _ready() -> void:
+	if _dried: # висит с прошлого визита
+		material.set_shader_parameter("drip", 1.0)
+		return
+	for spread: float in [0.55, 1.2, 0.95, 1.03, 1.0]:
+		material.set_shader_parameter("spread", spread)
+		await StopMotion.frames(1)
+	await StopMotion.frames(10)
+	for i in 30:
+		material.set_shader_parameter("drip", (i + 1) / 30.0)
+		await StopMotion.frames(3)
