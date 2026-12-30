@@ -5,3 +5,8 @@ Thumbs.db
 # Godot
 godot/.godot/
 __pycache__/
+
+tests/shots/
+art/tools/out/
+art/tools/t1/
+art/tools/t2/
