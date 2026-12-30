@@ -1,0 +1,31 @@
+config_version=5
+
+[application]
+
+config/name="Claypin (Godot)"
+run/main_scene="res://lobby.tscn"
+config/icon="res://assets/claypin/idle.webp"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+
+StopMotion="*res://scripts/stop_motion.gd"
+Sfx="*res://scripts/sfx.gd"
+GameState="*res://scripts/game_state.gd"
+Iris="*res://scripts/iris.gd"
+
+[display]
+
+window/size/viewport_width=2105
+window/size/viewport_height=1184
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_height"
+window/handheld/orientation=4
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

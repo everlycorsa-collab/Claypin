@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lobby.gd" id="lobby"]
+[ext_resource type="Script" path="res://scripts/door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://claypin.tscn" id="claypin_scene"]
+[ext_resource type="Script" path="res://scripts/order_hint.gd" id="hint"]
+[ext_resource type="Script" path="res://scripts/hotspot.gd" id="hotspot"]
+[ext_resource type="Texture2D" path="res://assets/lobby.jpg" id="bg"]
+[ext_resource type="Texture2D" path="res://assets/lobby/door.png" id="leaf"]
+[ext_resource type="Texture2D" path="res://assets/lobby/doorhole.png" id="doorhole"]
+[ext_resource type="Texture2D" path="res://assets/lobby/desk.png" id="desk"]
+[ext_resource type="Shader" path="res://shaders/door.gdshader" id="door_shader"]
+[ext_resource type="Shader" path="res://shaders/clay.gdshader" id="clay_shader"]
+
+[sub_resource type="ShaderMaterial" id="door_mat"]
+shader = ExtResource("door_shader")
+
+[sub_resource type="ShaderMaterial" id="ball_mat"]
+shader = ExtResource("clay_shader")
+shader_parameter/rect_size = Vector2(120, 120)
+shader_parameter/center = Vector2(60, 60)
+shader_parameter/ball = true
+
+[node name="Lobby" type="Node2D"]
+script = ExtResource("lobby")
+room_name = "lobby"
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("bg")
+centered = false
+
+[node name="DoorHole" type="Sprite2D" parent="."]
+modulate = Color(0.07, 0.045, 0.04, 1)
+position = Vector2(1475, 409)
+texture = ExtResource("doorhole")
+centered = false
+
+[node name="Status" type="Sprite2D" parent="."]
+position = Vector2(330, 390)
+centered = false
+
+[node name="OrderHint" type="Node2D" parent="."]
+position = Vector2(396, 542)
+script = ExtResource("hint")
+
+[node name="Splats" type="Node2D" parent="."]
+
+[node name="Door" type="Node2D" parent="."]
+script = ExtResource("door")
+
+[node name="Leaf" type="Sprite2D" parent="Door"]
+material = SubResource("door_mat")
+texture = ExtResource("leaf")
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Door" type="ReferenceRect" parent="Hotspots"]
+offset_left = 1415.0
+offset_top = 330.0
+offset_right = 1875.0
+offset_bottom = 1030.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "door"
+stand_x = 1420.0
+
+[node name="Cactus" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2005.0
+offset_top = 650.0
+offset_right = 2235.0
+offset_bottom = 1060.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "cactus"
+stand_x = 1935.0
+
+[node name="Tunnel" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2215.0
+offset_top = 250.0
+offset_right = 2660.0
+offset_bottom = 1110.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "tunnel"
+stand_x = 2270.0
+
+[node name="Board" type="ReferenceRect" parent="Hotspots"]
+offset_left = 45.0
+offset_top = 265.0
+offset_right = 680.0
+offset_bottom = 800.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "board"
+stand_x = 330.0
+look = 1
+
+[node name="Laptop" type="ReferenceRect" parent="Hotspots"]
+offset_left = 725.0
+offset_top = 670.0
+offset_right = 960.0
+offset_bottom = 815.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "laptop"
+stand_x = 1110.0
+look = -1
+
+[node name="Shelf" type="ReferenceRect" parent="Hotspots"]
+offset_left = 790.0
+offset_top = 340.0
+offset_right = 1260.0
+offset_bottom = 670.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "shelf"
+stand_x = 1190.0
+look = -1
+
+[node name="Terminal" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2990.0
+offset_top = 630.0
+offset_right = 3310.0
+offset_bottom = 920.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "terminal"
+stand_x = 2950.0
+look = 1
+
+[node name="Cabinet" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2680.0
+offset_top = 520.0
+offset_right = 2985.0
+offset_bottom = 800.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "cabinet"
+stand_x = 2680.0
+look = 1
+
+[node name="Plant" type="ReferenceRect" parent="Hotspots"]
+offset_left = 3290.0
+offset_top = 740.0
+offset_right = 3576.0
+offset_bottom = 1184.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "plant"
+stand_x = 3170.0
+look = 1
+
+[node name="Claypin" parent="." instance=ExtResource("claypin_scene")]
+position = Vector2(1200, 1080)
+
+[node name="Desk" type="Sprite2D" parent="."]
+position = Vector2(640, 620)
+texture = ExtResource("desk")
+centered = false
+
+[node name="Ball" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ball_mat")
+offset_right = 120.0
+offset_bottom = 120.0
+pivot_offset = Vector2(60, 60)
+mouse_filter = 2
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(1200, 592)
+limit_left = 0
+limit_top = 0
+limit_right = 3576
+limit_bottom = 1184
+position_smoothing_enabled = true

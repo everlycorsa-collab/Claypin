@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/server_room.gd" id="server"]
+[ext_resource type="PackedScene" path="res://claypin.tscn" id="claypin_scene"]
+[ext_resource type="Script" path="res://scripts/order_hint.gd" id="hint"]
+[ext_resource type="Script" path="res://scripts/hotspot.gd" id="hotspot"]
+[ext_resource type="Shader" path="res://shaders/clay.gdshader" id="clay_shader"]
+[ext_resource type="Texture2D" path="res://assets/server_room.jpg" id="bg"]
+[ext_resource type="Script" path="res://scripts/server_lights.gd" id="lights"]
+[ext_resource type="Texture2D" path="res://assets/closeups/fan.png" id="fan"]
+[ext_resource type="Texture2D" path="res://assets/closeups/neighbour.png" id="neighbour"]
+
+[sub_resource type="ShaderMaterial" id="ball_mat"]
+shader = ExtResource("clay_shader")
+shader_parameter/rect_size = Vector2(120, 120)
+shader_parameter/center = Vector2(60, 60)
+shader_parameter/ball = true
+
+[node name="ServerRoom" type="Node2D"]
+script = ExtResource("server")
+room_name = "server"
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("bg")
+centered = false
+
+[node name="Lights" type="Node2D" parent="."]
+script = ExtResource("lights")
+
+[node name="Fan" type="Sprite2D" parent="Lights"]
+position = Vector2(2161, 266)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("fan")
+
+[node name="Window" type="Control" parent="Lights"]
+clip_contents = true
+offset_left = 1958.0
+offset_top = 640.0
+offset_right = 2160.0
+offset_bottom = 1010.0
+mouse_filter = 2
+
+[node name="Neighbour" type="Sprite2D" parent="Lights/Window"]
+position = Vector2(-90, 190)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("neighbour")
+
+[node name="Drip" type="ColorRect" parent="Lights"]
+material = SubResource("ball_mat")
+offset_right = 120.0
+offset_bottom = 120.0
+pivot_offset = Vector2(60, 60)
+mouse_filter = 2
+
+[node name="OrderHint" type="Node2D" parent="."]
+position = Vector2(2079, 676)
+script = ExtResource("hint")
+
+[node name="Splats" type="Node2D" parent="."]
+
+[node name="Hotspots" type="Node2D" parent="."]
+
+[node name="Board" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2000.0
+offset_top = 430.0
+offset_right = 2330.0
+offset_bottom = 750.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "board"
+stand_x = 1990.0
+look = 1
+
+[node name="Fusebox" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2420.0
+offset_top = 370.0
+offset_right = 2830.0
+offset_bottom = 950.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "fusebox"
+stand_x = 2370.0
+look = 1
+
+[node name="Bucket" type="ReferenceRect" parent="Hotspots"]
+offset_left = 2870.0
+offset_top = 800.0
+offset_right = 3240.0
+offset_bottom = 1120.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "bucket"
+stand_x = 2830.0
+look = 1
+
+[node name="Hatch" type="ReferenceRect" parent="Hotspots"]
+offset_left = 200.0
+offset_top = 480.0
+offset_right = 640.0
+offset_bottom = 1110.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "hatch"
+stand_x = 430.0
+look = 1
+
+[node name="Neighbour" type="ReferenceRect" parent="Hotspots"]
+offset_left = 1930.0
+offset_top = 700.0
+offset_right = 2060.0
+offset_bottom = 960.0
+mouse_filter = 2
+script = ExtResource("hotspot")
+action = "neighbour"
+stand_x = 1840.0
+look = 1
+
+[node name="Claypin" parent="." instance=ExtResource("claypin_scene")]
+position = Vector2(430, 1080)
+
+[node name="Ball" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ball_mat")
+offset_right = 120.0
+offset_bottom = 120.0
+pivot_offset = Vector2(60, 60)
+mouse_filter = 2
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(1052, 592)
+limit_left = 0
+limit_top = 0
+limit_right = 3576
+limit_bottom = 1184
+position_smoothing_enabled = true
