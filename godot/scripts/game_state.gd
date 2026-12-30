@@ -2,10 +2,10 @@ extends Node
 ## Что игра помнит между комнатами.
 
 const WIRES := {
-	green = Color("3fae5c"),
-	gray = Color("9aa0a6"),
-	blue = Color("3f7ae0"),
-	orange = Color("e08a3f"),
+	green = Color("58924e"),
+	gray = Color("a6988e"),
+	blue = Color("4c72ac"),
+	orange = Color("d46c38"),
 }
 
 var powered := false

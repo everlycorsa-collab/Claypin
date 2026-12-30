@@ -23,6 +23,20 @@ def mat(name, rgb, dark=0.7, **k):
     return _mats[name]
 
 
+def void(name="void", rgb=(14, 10, 9)):
+    """Темнота в проёме: светится своим почти чёрным цветом и не ловит бликов."""
+    if name not in _mats:
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        n = m.node_tree.nodes
+        e = n.new("ShaderNodeEmission")
+        e.inputs[0].default_value = srgb(*rgb)
+        out = next(x for x in n if x.type == "OUTPUT_MATERIAL")
+        m.node_tree.links.new(e.outputs[0], out.inputs["Surface"])
+        _mats[name] = m
+    return _mats[name]
+
+
 def wood(name="wood", rgb=(122, 78, 56), grain=(0.22, 2.0, 3.2)):
     if name not in _mats:
         m = clay(name, srgb(*rgb), 0.5)
@@ -53,9 +67,9 @@ def rod(a, b, r, m, end=None):
     return limb("rod", [Vector(a), (Vector(a) + Vector(b)) / 2, Vector(b)], [r, r, end or r], [r, r, end or r], (0.02, 1, 0.03), m, None, 20, 6, 0.015, a[0])
 
 
-def text(s, c, size, m, R=I, depth=0.05):
+def text(s, c, size, m, R=I, depth=0.05, bevel=0.025):
     cu = bpy.data.curves.new("t", "FONT")
-    cu.body, cu.size, cu.extrude, cu.bevel_depth = s, size, depth, 0.025
+    cu.body, cu.size, cu.extrude, cu.bevel_depth = s, size, depth, bevel
     cu.align_x, cu.align_y = "CENTER", "CENTER"
     cu.materials.append(m)
     o = bpy.data.objects.new("t", cu)
@@ -122,7 +136,7 @@ def shoot(name, transparent=False):
     im = bpy.context.scene.render.image_settings
     im.file_format = "PNG" if transparent else "JPEG"
     im.color_mode = "RGBA" if transparent else "RGB"
-    im.quality = 90
+    im.quality = 93
     bpy.context.scene.render.filepath = os.path.join(OUT, name + (".png" if transparent else ".jpg"))
     bpy.ops.render.render(write_still=True)
 

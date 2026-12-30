@@ -1,18 +1,16 @@
 class_name Door
 extends Node2D
-## Дверь вырезана из фона отдельной деталью, под ней темнота. Поэтому она может трястись и пухнуть.
+## Дверь вылеплена отдельной деталью, под ней темнота. Поэтому она может трястись и пухнуть.
 
-const LEAF := Rect2(1495, 429, 304, 591)
+const LEAF := Rect2(1475, 409, 344, 631) # место двери на фоне
 
 @onready var leaf: Sprite2D = $Leaf
-@onready var _home := position
+var _home := Vector2.ZERO
 
 
 func _ready() -> void:
-	leaf.region_rect = LEAF
-	var size := leaf.texture.get_size()
-	leaf.material.set_shader_parameter("uv_from", LEAF.position / size)
-	leaf.material.set_shader_parameter("uv_to", LEAF.end / size)
+	position = LEAF.get_center()
+	_home = position
 
 
 func contains(point: Vector2) -> bool:

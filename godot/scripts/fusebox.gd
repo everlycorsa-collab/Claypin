@@ -27,9 +27,9 @@ func _ready() -> void:
 	add_child(_board)
 	_center_board()
 	get_viewport().size_changed.connect(_center_board)
-	_add_slab(Vector2.ZERO, PANEL, Color("a39a90"), 70.0, false)
+	_add_slab(Vector2.ZERO, PANEL, Color("ad8049"), 70.0, false)
 	for x: float in COLUMNS:
-		_add_slab(Vector2(x, SOCKET_Y), Vector2(180, 200), Color("3a302b"), 40.0, true)
+		_add_slab(Vector2(x, SOCKET_Y), Vector2(180, 200), Color("42312a"), 40.0, true)
 	var wires: Array = GameState.WIRES.keys()
 	for i in wires.size():
 		_add_slab(Vector2(COLUMNS[i], STUD_Y), Vector2(150, 130), GameState.WIRES[wires[i]], 40.0, false)
@@ -144,7 +144,7 @@ func _center_board() -> void:
 func _add_backdrop() -> void:
 	var wall := AtlasTexture.new()
 	wall.atlas = preload("res://assets/server_room.jpg")
-	wall.region = Rect2(1460, 560, 453, 255) # дверцы шкафа крупным планом
+	wall.region = Rect2(1990, 750, 380, 214) # кирпич рядом со щитком
 	var backdrop := TextureRect.new()
 	backdrop.texture = wall
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

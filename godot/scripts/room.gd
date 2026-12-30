@@ -10,7 +10,8 @@ const WALK_MIN := 330.0
 const WALK_MAX := 3230.0
 const WALL := Rect2(40, 60, 3496, 930) # куда может прилепиться глина
 const FLOOR_Y := 1080.0
-const DARK := Color(0.8, 0.77, 0.84) # пока нет питания
+const TAP_MS := 300 # короче этого нажатие на себя считается кликом, а не прицеливанием
+const DARK := Color(0.93, 0.88, 0.87) # пока нет питания
 
 @export var room_name := ""
 
@@ -18,6 +19,9 @@ var _pending: Hotspot = null
 var _aiming := false
 var _leaving := false
 var _close_up := false
+var _scripted := false # идёт сам по ходу сценки, клики его не сбивают
+var _tapped := false
+var _pressed_at := 0
 var _light := CanvasModulate.new()
 
 @onready var claypin: Claypin = $Claypin
@@ -70,12 +74,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		var point: Vector2 = make_input_local(event).position
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
+				_tapped = true
 				clicked.emit()
 				_on_pressed(point)
 			elif _aiming:
 				_on_released(point)
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			if claypin.has_clay and not claypin.busy:
+			if claypin.has_clay and not claypin.busy and not _scripted:
 				_throw(point)
 
 
@@ -88,9 +93,10 @@ func _on_pointer_moved(point: Vector2) -> void:
 
 
 func _on_pressed(point: Vector2) -> void:
-	if claypin.busy:
+	if claypin.busy or _scripted:
 		return
 	if claypin.has_clay and claypin.contains(point):
+		_pressed_at = Time.get_ticks_msec()
 		_aiming = true
 		claypin.busy = true
 		claypin.walking = false
@@ -99,6 +105,10 @@ func _on_pressed(point: Vector2) -> void:
 		_hold_clay_up()
 		Sfx.play("pop", 0.8, -8.0)
 		return
+	_head_to(point)
+
+
+func _head_to(point: Vector2) -> void:
 	_pending = _hotspot_at(point)
 	claypin.walk_to(_pending.stand_x if _pending else clampf(point.x, WALK_MIN, WALK_MAX))
 
@@ -107,6 +117,9 @@ func _on_released(point: Vector2) -> void:
 	_aiming = false
 	if claypin.contains(point): # отпустили на себе, значит передумали
 		_end_scene()
+		# Быстрый клик, а за спиной предмет: хотели к предмету, просто герой его заслонил.
+		if Time.get_ticks_msec() - _pressed_at < TAP_MS and _hotspot_at(point):
+			_head_to(point)
 	else:
 		_throw(point)
 
@@ -137,6 +150,24 @@ func _end_scene() -> void:
 
 
 # ---------- Общие сценки ----------
+
+## Идёт сам, управление на это время отключено.
+func _walk_scripted(x: float) -> void:
+	_scripted = true
+	claypin.walk_to(x)
+	claypin.busy = false
+	await claypin.arrived
+	claypin.busy = true
+	_scripted = false
+
+
+## Пауза, которую игрок может оборвать кликом. Перед сценкой сбросить _tapped.
+func _beat(ticks: int) -> void:
+	for i in ticks:
+		if _tapped:
+			return
+		await StopMotion.frames(1)
+
 
 func go_to(scene: String) -> void:
 	_leaving = true
@@ -203,6 +234,21 @@ func _cactus_scene() -> void:
 		await StopMotion.frames(6)
 		return
 	await _catch_clay(Vector2(claypin.position.x + 170.0, 930))
+
+
+## Роется в горшке или ведре. Здесь ничто не колется, глина достаётся честным трудом.
+func _dig_scene(from: Vector2) -> void:
+	claypin.set_pose("whatdaheck")
+	for i in 6:
+		claypin.body.rotation = 0.16 if i % 2 == 0 else 0.09
+		Sfx.play("rattle", 1.5, -12.0)
+		await StopMotion.frames(2)
+	claypin.body.rotation = 0.0
+	if claypin.has_clay:
+		claypin.set_pose("waaat")
+		await StopMotion.frames(10)
+		return
+	await _catch_clay(from)
 
 
 ## Комок вылетает из горшка прямо в руки.

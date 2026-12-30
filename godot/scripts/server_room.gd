@@ -1,13 +1,13 @@
 extends Room
-## Серверная: щиток с проводами и низкий лаз обратно в лобби.
+## Серверная: щиток с проводами и низкий лаз обратно в лобби, ведро глины и пугливый сосед.
 
 const LOBBY := "res://lobby.tscn"
-const HATCH_X := 2443.0
+const HATCH_X := 430.0
 
 
 func _place_claypin() -> void:
 	claypin.position.x = HATCH_X
-	claypin.look(-1)
+	claypin.look(1)
 	if GameState.came_from == "lobby":
 		claypin.crawl(1.0)
 
@@ -30,10 +30,12 @@ func _act(action: String) -> void:
 		"hatch":
 			await _crawl(0.0, 1.0)
 			await go_to(LOBBY)
-		"cactus":
-			await _cactus_scene()
+		"bucket":
+			await _dig_scene(Vector2(3010, 870))
 		"board":
-			await _board_scene(Vector2(500, 500))
+			await _board_scene(Vector2(2160, 640))
+		"neighbour":
+			await _neighbour_scene()
 
 
 func _crawl(from: float, to: float) -> void:
@@ -42,6 +44,17 @@ func _crawl(from: float, to: float) -> void:
 		if i % 2 == 0:
 			Sfx.play("step", 1.4, -6.0)
 		await StopMotion.frames(1)
+
+
+## Кто-то зелёный выглядывает из-за стойки. Подошёл, а там никого.
+func _neighbour_scene() -> void:
+	$Lights.scare()
+	Sfx.play("pop", 1.6, -4.0)
+	claypin.set_pose("whatdaheck")
+	await StopMotion.frames(10)
+	claypin.set_pose("waaat")
+	Sfx.play("mumble", 1.2, -4.0)
+	await StopMotion.frames(12)
 
 
 func _fusebox_scene() -> void:
@@ -64,7 +77,7 @@ func _fusebox_scene() -> void:
 func _power_on() -> void:
 	GameState.powered = true
 	for lit: bool in [false, true, false, false, true, false, true]:
-		_light.color = Color(1.12, 1.1, 1.0) if lit else DARK * 0.8
+		_light.color = Color(1.12, 1.1, 1.0) if lit else DARK * 0.86
 		if lit:
 			Sfx.play("rattle", 2.0, -10.0)
 		await StopMotion.frames(1)

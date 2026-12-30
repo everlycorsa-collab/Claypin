@@ -9,7 +9,8 @@ const TUNNEL_X := 2410.0
 
 func _ready() -> void:
 	if GameState.powered:
-		$DoorHole.color = Color(1.0, 0.86, 0.58)
+		$DoorHole.modulate = Color(1.0, 0.86, 0.58)
+	$Status.texture = load("res://assets/lobby/%s.png" % ("online" if GameState.powered else "offline"))
 	super()
 
 
@@ -49,7 +50,7 @@ func _act(action: String) -> void:
 		"terminal":
 			await _terminal_scene()
 		"plant":
-			await _plant_scene()
+			await _dig_scene(Vector2(3400, 1050))
 
 
 # ---------- Дверь ----------
@@ -159,10 +160,7 @@ func _door_opens() -> void:
 	Sfx.play("mumble", 1.5)
 	await StopMotion.frames(8)
 
-	claypin.walk_to(1640.0)
-	claypin.busy = false
-	await claypin.arrived
-	claypin.busy = true
+	await _walk_scripted(1640.0)
 	claypin.set_pose("idle")
 	move_child(claypin, door.get_index()) # теперь дверь закроется перед ним
 	await _walk_through(0.0, 0.6)
@@ -180,28 +178,25 @@ func _door_opens() -> void:
 
 # ---------- Тоннель ----------
 
-## Кричит в темноту, темнота отвечает.
+## Кричит в темноту, темнота отвечает. Клик обрывает сценку, и он сразу заходит.
 func _tunnel_scene() -> void:
+	_tapped = false
 	claypin.set_pose("whatdaheck")
 	claypin.body.rotation = 0.1
-	await StopMotion.frames(6)
-	Sfx.play("mumble", 1.1)
-	await StopMotion.frames(16)
-	Sfx.play("mumble", 0.75, -8.0)
-	await StopMotion.frames(12)
-	Sfx.play("mumble", 0.4, 0.0)
-	await StopMotion.frames(6)
-	claypin.set_pose("whatdahell")
+	await _beat(3)
+	for voice: Vector2 in [Vector2(1.1, 0.0), Vector2(0.75, -8.0), Vector2(0.4, 0.0)]:
+		if not _tapped:
+			Sfx.play("mumble", voice.x, voice.y)
+		await _beat(8)
 	claypin.body.rotation = 0.0
-	claypin.squash(0.88, 1.12)
-	await StopMotion.frames(14)
+	if not _tapped:
+		claypin.set_pose("whatdahell")
+		claypin.squash(0.88, 1.12)
+	await _beat(7)
 
 
 func _go_into_tunnel() -> void:
-	claypin.walk_to(TUNNEL_X)
-	claypin.busy = false
-	await claypin.arrived
-	claypin.busy = true
+	await _walk_scripted(TUNNEL_X)
 	await _walk_through(0.0, 1.0)
 	await go_to(SERVER)
 
@@ -248,21 +243,6 @@ func _shed_splats() -> void:
 
 func _splats() -> Array:
 	return ($Splats.get_children() + door.get_children()).filter(func(node: Node) -> bool: return node is Splat)
-
-
-## Роется в горшке. Этот цветок не колется, глина достаётся честным трудом.
-func _plant_scene() -> void:
-	claypin.set_pose("whatdaheck")
-	for i in 6:
-		claypin.body.rotation = 0.16 if i % 2 == 0 else 0.09
-		Sfx.play("rattle", 1.5, -12.0)
-		await StopMotion.frames(2)
-	claypin.body.rotation = 0.0
-	if claypin.has_clay:
-		claypin.set_pose("waaat")
-		await StopMotion.frames(10)
-		return
-	await _catch_clay(Vector2(3400, 1050))
 
 
 # ---------- Глина на двери ----------

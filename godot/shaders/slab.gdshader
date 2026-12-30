@@ -13,12 +13,17 @@ float hash(vec2 p) {
 	return fract((q.x + q.y) * q.z);
 }
 
-float noise(vec2 p) {
+float grid_noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
 		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Две повёрнутые сетки гасят друг друга, и клеточки не видно.
+float noise(vec2 p) {
+	return 0.5 * (grid_noise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p) + grid_noise(mat2(vec2(0.35, -0.94), vec2(0.94, 0.35)) * p * 1.13 + 31.7));
 }
 
 float edge(vec2 p) {
